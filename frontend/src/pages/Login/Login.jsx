@@ -4,26 +4,24 @@ import { Outlet, Link, useNavigate, Navigate, useLocation } from 'react-router-d
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import logo from '../../Images/Circular Logo.png';
+// IMPORT ADDED: We need this to check if the user is an admin before redirecting
+import GetUserRole from '../../components/GetUserRole.js'; 
 
 export default function Login() {
     const navigate = useNavigate();
-    const location = useLocation(); // Needed to receive messages from RequireAuth
+    const location = useLocation(); 
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
 
     // Check if a token exists
     const isAuthenticated = !!localStorage.getItem('token');
 
-    // EFFECT 1: Handle Redirect Messages & Cleanup
+    // EFFECT: Handle Redirect Messages & Cleanup
     useEffect(() => {
-        // If RequireAuth sent us here with a message (e.g., "Login Timeout")
         if (location.state?.message) {
             alert(location.state.message);
-            localStorage.removeItem('token'); // Clear the bad token immediately
-            
-            // Clear the browser history state so the alert doesn't show again on refresh
+            localStorage.removeItem('token'); 
             window.history.replaceState({}, document.title);
-            // We don't need to force reload; React will re-render because we modified storage/state
         }
     }, [location]);
 
@@ -33,21 +31,30 @@ export default function Login() {
             const response = await axios.post('http://localhost:3001/login', { email, password });
             const token = response.data.token;
 
-            // STEP 1: Save the token FIRST
+            // STEP 1: Save the token
             localStorage.setItem('token', token);
 
-            // STEP 2: Show success
-            alert('Login successful');
+            // STEP 2: Check the Role IMMEDIATELY
+            const userRole = GetUserRole(token);
 
-            // STEP 3: Clear form
+            // STEP 3: Show success
+            alert('Login successful');
             setEmail('');
             setPassword('');
 
-            // STEP 4: Navigate (Do NOT use window.location.reload)
-            // If the user tried to go to a specific page before logging in, send them there.
-            // Otherwise, go to home.
-            const from = location.state?.from?.pathname || "/";
-            navigate(from, { replace: true });
+            // STEP 4: Smart Navigation
+            // 1. If there is a specific history state (user tried to access a protected link), go there.
+            if (location.state?.from?.pathname) {
+                navigate(location.state.from.pathname, { replace: true });
+            } 
+            // 2. If the user is an ADMIN, go to the Admin Dashboard
+            else if (userRole === 'admin') {
+                navigate('/admin/products', { replace: true }); 
+            } 
+            // 3. Otherwise (Regular User), go to Home
+            else {
+                navigate('/', { replace: true });
+            }
 
         } catch (err) {
             console.error('Login Error:', err);
@@ -55,8 +62,7 @@ export default function Login() {
         }
     };
 
-    // Render logic
-    // If authenticated AND we aren't currently clearing a bad token (no message in state), redirect to home.
+    // Render logic: If already authenticated (and not showing an error), redirect to home
     if (isAuthenticated && !location.state?.message) {
         return <Navigate to="/" />;
     }

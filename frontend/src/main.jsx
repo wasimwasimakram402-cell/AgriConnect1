@@ -46,9 +46,9 @@ const router = createBrowserRouter([
       </RequireAuth>
     ),
     children: [
-      { path: '/shop', element: <ProductListing /> },
-      { path: '/shop/orders', element: <Orders /> },
-      { path: '/shop/cart', element: <Cart /> },
+      { index: true, element: <ProductListing /> },
+      { path: 'orders', element: <Orders /> },
+      { path: 'cart', element: <Cart /> },
     ],
   },
   {
@@ -58,7 +58,7 @@ const router = createBrowserRouter([
         <Root />
       </RequireAuth>
     ),
-    children: [{ path: '/account', element: <UserProfile /> }],
+    children: [{ index: true, element: <UserProfile /> }],
   },
   {
     path: '/admin',
@@ -68,13 +68,13 @@ const router = createBrowserRouter([
       </RequireAuth>
     ),
     children: [
-      { path: '/admin/users', element: <UserList /> },
-      { path: '/admin/products', element: <AdminProductListing /> },
-      { path: '/admin/products/addproduct', element: <AddProduct /> },
-      { path: '/admin/products/update/:product_id', element: <UpdateProduct /> },
-      { path: '/admin/orders', element: <AdminOrderListing /> },
-      { path: '/admin/reports', element: <AdminReports /> },
-      { path: '/admin/account', element: <AdminInfo /> },
+      { path: 'users', element: <UserList /> },
+      { path: 'products', element: <AdminProductListing /> },
+      { path: 'products/addproduct', element: <AddProduct /> },
+      { path: 'products/update/:product_id', element: <UpdateProduct /> },
+      { path: 'orders', element: <AdminOrderListing /> },
+      { path: 'reports', element: <AdminReports /> },
+      { path: 'account', element: <AdminInfo /> },
     ],
   },
   {
